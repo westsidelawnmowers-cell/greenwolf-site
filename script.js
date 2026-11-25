@@ -663,6 +663,101 @@ function setupHomeAssessmentForm() {
   });
 }
 
+// Instant snow price calculator on /snow. Prices mirror the plan options in the quote form below it.
+function setupSnowCalculator() {
+  const calc = document.querySelector('[data-snow-calc]');
+  if (!calc) return;
+
+  const BASE = {
+    none: { m: 129, s: 490, label: 'No driveway (townhouse / small home)', option: 'Townhouse or small home — no driveway ($129/month)', inc: ['City sidewalk', 'Front walk and steps'] },
+    single: { m: 199, s: 755, label: 'Single-car driveway', option: 'Single-car driveway ($199/month)', inc: ['Single driveway and approach', 'City sidewalk', 'Front walk and steps'] },
+    double: { m: 239, s: 910, label: 'Double-car driveway', option: 'Double-car driveway ($239/month)', inc: ['Double driveway and approach', 'City sidewalk', 'Front walk and steps'] }
+  };
+  const SEASON_MONTHS = 4;
+  const SEASON_DISCOUNT = 0.95;
+
+  const priceEl = calc.querySelector('[data-calc-price]');
+  const labelEl = calc.querySelector('[data-calc-label]');
+  const subEl = calc.querySelector('[data-calc-sub]');
+  const incEl = calc.querySelector('[data-calc-inc]');
+  const lockBtn = calc.querySelector('[data-calc-lock]');
+  const smsLink = calc.querySelector('[data-calc-sms]');
+
+  const read = () => {
+    const size = calc.querySelector('input[name="calcSize"]:checked')?.value || 'none';
+    const term = calc.querySelector('input[name="calcTerm"]:checked')?.value || 'monthly';
+    const checked = Array.from(calc.querySelectorAll('input[name="calcExtra"]:checked'));
+    const priced = checked.filter((i) => i.dataset.price).map((i) => ({ name: i.value, m: Number(i.dataset.price) }));
+    const perVisit = checked.filter((i) => i.dataset.pervisit).map((i) => ({ name: i.value, v: Number(i.dataset.pervisit) }));
+    const addM = priced.reduce((a, p) => a + p.m, 0);
+    const addS = Math.round(addM * SEASON_MONTHS * SEASON_DISCOUNT);
+    return { size, term, priced, perVisit, addM, addS };
+  };
+
+  const fmt = (n) => `$${n.toLocaleString('en-CA')}`;
+
+  const render = () => {
+    calc.querySelectorAll('.snow-calc-opt').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked));
+    const { size, term, priced, perVisit, addM, addS } = read();
+    const b = BASE[size];
+    if (term === 'monthly') {
+      priceEl.innerHTML = `${fmt(b.m + addM)} <small>/ month</small>`;
+      labelEl.textContent = 'Your monthly price';
+      subEl.textContent = 'Unlimited visits · 1⁠–⁠2 cm trigger · cleared within 24 hours of the snow stopping';
+    } else {
+      priceEl.innerHTML = `${fmt(b.s + addS)} <small>/ rest of season</small>`;
+      labelEl.textContent = 'Your rest-of-season price (Dec 1 – Mar 31)';
+      subEl.textContent = `Same as ${fmt(Math.round((b.s + addS) / SEASON_MONTHS))}/month · unlimited visits, 1⁠–⁠2 cm trigger, cleared within 24 hours of the snow stopping`;
+    }
+    incEl.innerHTML = b.inc.map((i) => `<li>${i}</li>`)
+      .concat(priced.map((p) => `<li>${p.name} (+$${p.m}/mo)</li>`))
+      .concat(perVisit.map((p) => `<li class="is-q">${p.name}: $${p.v} per application, only when you request it</li>`))
+      .join('');
+    if (smsLink) {
+      const { text } = summary();
+      smsLink.href = `sms:+16395979351?&body=${encodeURIComponent(text)}`;
+    }
+  };
+
+  const summary = () => {
+    const { size, term, priced, perVisit, addM, addS } = read();
+    const b = BASE[size];
+    const price = term === 'monthly' ? `${fmt(b.m + addM)}/month` : `${fmt(b.s + addS)} for Dec 1 – Mar 31`;
+    const extras = priced.map((p) => `${p.name} (+$${p.m}/mo)`).concat(perVisit.map((p) => `${p.name} ($${p.v}/application, on request)`));
+    const text = `Hi Green Wolf, snow removal please.\nPlan: ${b.label}, ${term === 'monthly' ? 'monthly' : 'rest of season'} — ${price}\nExtras: ${extras.length ? extras.join(', ') : 'none'}\nAddress: \nName: `;
+    return { b, term, price, extras, text };
+  };
+
+  calc.addEventListener('change', (event) => {
+    if (event.target.matches('input[name="calcSize"], input[name="calcTerm"], input[name="calcExtra"]')) render();
+  });
+
+  lockBtn?.addEventListener('click', () => {
+    const { b, term, price, extras } = summary();
+    const form = document.getElementById('snow-quote-form');
+    if (!form) return;
+    const radio = form.querySelector(`input[name="snowPlan"][value="${term === 'monthly' ? 'Monthly' : 'Full Season'}"]`);
+    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+    const layout = form.querySelector('[name="propertyLayout"]');
+    if (layout) {
+      const opt = Array.from(layout.options).find((o) => o.value === b.option);
+      if (opt) { layout.value = opt.value; layout.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    const notes = form.querySelector('[name="notes"]');
+    if (notes) {
+      const line = `Calculator: ${b.label}, ${term === 'monthly' ? 'monthly' : 'rest of season'} — ${price}. Extras: ${extras.length ? extras.join(', ') : 'none'}.`;
+      notes.value = notes.value && !notes.value.startsWith('Calculator:') ? `${line}\n${notes.value}` : line;
+    }
+    emitAnalyticsEvent('snow_calc_lock', { page: getPageKey(), plan: b.label, term, price, extras: extras.join('|') });
+    const target = document.getElementById('quote');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => form.querySelector('[name="name"]')?.focus({ preventScroll: true }), 600);
+  });
+
+  render();
+}
+
+
 function setupSnowQuoteForm() {
   const form = document.getElementById('snow-quote-form');
   if (!form) return;
@@ -712,9 +807,9 @@ function setupSnowQuoteForm() {
     }
 
     const fullSeason = selectedPackage.name === 'Full Season';
-    pricePreviewAmount.textContent = fullSeason ? `${seasonPrice} full season` : `From ${monthlyPrice}`;
+    pricePreviewAmount.textContent = fullSeason ? `${seasonPrice} rest of season` : `${monthlyPrice}`;
     pricePreviewDetail.textContent = fullSeason
-      ? 'November 1 to March 31 · unlimited visits, 1\u2060\u2013\u20602\u00a0cm trigger, cleared within 24 hours after the snow stops'
+      ? 'December 1 to March 31 · unlimited visits, 1\u2060\u2013\u20602\u00a0cm trigger, cleared within 24 hours after the snow stops'
       : 'Unlimited visits, 1\u2060\u2013\u20602\u00a0cm trigger, cleared within 24 hours after the snow stops';
     pricePreview.hidden = false;
   };
@@ -806,7 +901,7 @@ function setupSnowQuoteForm() {
 
     syncSelectedPlan();
     if (!selectedPackage) {
-      setStatus('Please choose Full Season or Monthly first.', 'error');
+      setStatus('Please choose Rest of Season or Monthly first.', 'error');
       planChoice?.classList.add('needs-selection');
       planRadios[0]?.focus();
       return;
@@ -1796,6 +1891,7 @@ function init() {
   setupMobileCtaBar();
   setupHomeAssessmentForm();
   setupSnowQuoteForm();
+  setupSnowCalculator();
   setupLawnQuoteForm();
   setupCleanupQuoteForm();
   setupInFormPackagePickers();

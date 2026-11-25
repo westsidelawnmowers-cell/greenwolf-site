@@ -290,6 +290,7 @@ body.is-winter .mobile-cta-btn--primary::before {
   color: #1b5a36;
 }
 
+.hero .quote-block h2,
 .hero .quote-block h3,
 .hero .quote-block strong {
   color: #0b2d1c;
@@ -451,3 +452,36 @@ body.is-winter .mobile-cta-btn--primary::before {
   outline: 3px solid #d9534f;
   outline-offset: 3px;
 }
+
+/* Snow price calculator (/snow) */
+.snow-calc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:1.25rem;align-items:start;margin:0 0 2rem}
+.snow-calc-steps{display:grid;gap:.9rem}
+.snow-calc-step{margin:0;padding:1rem 1.1rem 1.1rem;border:1px solid rgba(6,45,29,.1);border-radius:1.2rem;background:linear-gradient(#fff,#f8fbf6);min-width:0}
+.snow-calc-step legend{display:flex;align-items:center;gap:.55rem;font-family:"Outfit",sans-serif;font-weight:800;font-size:1.05rem;color:#0b2d1c;padding:0 .35rem}
+.snow-calc-num{width:1.6rem;height:1.6rem;border-radius:50%;background:#0b2d1c;color:#e6c76e;display:grid;place-items:center;font-size:.8rem}
+.snow-calc-opts{display:grid;gap:.5rem;margin-top:.6rem}
+.snow-calc-opts--two{grid-template-columns:1fr 1fr}
+.snow-calc-opt{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border:2px solid rgba(6,45,29,.12);border-radius:.85rem;padding:.7rem .85rem;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;min-width:0}
+.snow-calc-opt:hover{border-color:#1b5a36}
+.snow-calc-opt.is-on{border-color:#1b5a36;background:#eef6ef;box-shadow:inset 0 0 0 1px #1b5a36}
+.snow-calc-opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.snow-calc-opt:focus-within{outline:3px solid rgba(230,199,110,.8);outline-offset:2px}
+.snow-calc-t{display:block;font-weight:700;color:#0b2d1c;font-size:.95rem}
+.snow-calc-s{display:block;color:#4d5f53;font-size:.8rem;margin-top:.1rem}
+.snow-calc-p{font-weight:800;color:#1b5a36;white-space:nowrap;font-size:.9rem}
+.snow-calc-result{position:sticky;top:5.5rem;background:#0b2d1c;color:#f6f2e9;border-radius:1.2rem;padding:1.25rem 1.3rem;border:1px solid rgba(230,199,110,.35)}
+.snow-calc-label{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#e6c76e;font-weight:700}
+.snow-calc-price{font-family:"Outfit",sans-serif;font-size:2.6rem;font-weight:900;line-height:1;margin:.35rem 0 .15rem;color:#fff}
+.snow-calc-price small{font-size:1rem;font-weight:600;color:#cfdbd3}
+.snow-calc-sub{color:#cfdbd3;font-size:.85rem;margin:.25rem 0 .75rem}
+.snow-calc-inc{list-style:none;margin:0 0 .9rem;padding:0;font-size:.88rem}
+.snow-calc-inc li{padding:.15rem 0 .15rem 1.4rem;position:relative}
+.snow-calc-inc li::before{content:"\2713";position:absolute;left:0;color:#e6c76e;font-weight:800}
+.snow-calc-inc li.is-q{color:#cfdbd3}
+.snow-calc-inc li.is-q::before{content:"\2022"}
+.snow-calc-result .btn{display:block;width:100%;text-align:center}
+.snow-calc-text{margin-top:.5rem;color:#f6f2e9;border-color:rgba(246,242,233,.5)}
+.snow-calc-text:hover{color:#0b2d1c}
+.snow-calc-note{font-size:.75rem;color:#b9c8bf;margin:.75rem 0 0;text-align:center}
+@media (max-width:860px){.snow-calc{grid-template-columns:1fr}.snow-calc-result{position:static}}
+@media (max-width:480px){.snow-calc-opts--two{grid-template-columns:1fr}}
