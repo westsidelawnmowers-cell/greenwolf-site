@@ -248,7 +248,7 @@
   </url>
   <url>
     <loc>https://greenwolf.work/green-wolf-blogs</loc>
-    <lastmod>2026-07-06</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <image:image>
@@ -314,6 +314,24 @@
     <image:image>
       <image:loc>https://greenwolf.work/images/5.jpeg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://greenwolf.work/snow-removal-seniors-saskatoon</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://greenwolf.work/prepare-driveway-for-snow-saskatoon</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://greenwolf.work/spring-cleanup-saskatoon-2027</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
 
