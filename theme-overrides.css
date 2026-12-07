@@ -485,3 +485,26 @@ body.is-winter .mobile-cta-btn--primary::before {
 .snow-calc-note{font-size:.75rem;color:#b9c8bf;margin:.75rem 0 0;text-align:center}
 @media (max-width:860px){.snow-calc{grid-template-columns:1fr}.snow-calc-result{position:static}}
 @media (max-width:480px){.snow-calc-opts--two{grid-template-columns:1fr}}
+
+/* Footer link groups: internal links to service, cost and neighbourhood pages */
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 1rem 0 0.5rem;
+  text-align: left;
+}
+
+.footer-links a {
+  display: block;
+  padding: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.footer-links-title {
+  margin: 0 0 0.35rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
